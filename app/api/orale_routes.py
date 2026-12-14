@@ -265,6 +265,18 @@ def analyser_orale_audio(
 
     if t is None or not t.texte.strip():
         # On ne fabrique pas une note a partir de rien : mieux vaut le dire.
+        # `None` veut dire que la transcription elle-meme a echoue (cle,
+        # credits, reseau) : ce n'est pas la faute du candidat, et lui dire
+        # de verifier son micro l'a fait recommencer en boucle pendant deux
+        # semaines en decembre 2026.
+        recommandation = (
+            "La correction orale est momentanément indisponible de notre côté. "
+            "Ton enregistrement n'est pas en cause : réessaie dans quelques minutes."
+            if t is None else
+            "On n'a entendu aucune parole dans l'enregistrement. Vérifie que "
+            "le micro est autorisé pour l'application, puis recommence."
+        )
+
         def echec():
             yield json.dumps(
                 {
@@ -273,11 +285,7 @@ def analyser_orale_audio(
                     "points_forts": "",
                     "points_faibles": "",
                     "note_sur_20": None,
-                    "recommandation": (
-                        "L'enregistrement n'a pas pu etre transcrit. Verifie que "
-                        "tu as bien parle et que le micro fonctionne, puis "
-                        "recommence."
-                    ),
+                    "recommandation": recommandation,
                     "erreur_technique": "oui",
                 },
                 ensure_ascii=False,
@@ -483,7 +491,10 @@ def tache2_tour(
             transcription="",
             reponse_examinateur="",
             erreur=(
-                "Je ne t'ai pas entendu. Verifie ton micro et reessaie — "
+                "La correction orale est momentanément indisponible de notre "
+                "côté. Ton tour n'est pas perdu : réessaie dans quelques minutes."
+                if t is None else
+                "Je ne t'ai pas entendu. Vérifie ton micro et réessaie : "
                 "ton tour n'est pas perdu."
             ),
         )
